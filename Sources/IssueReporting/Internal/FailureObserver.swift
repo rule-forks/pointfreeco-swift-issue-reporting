@@ -1,5 +1,7 @@
 import Foundation
 
+// SAFETY: `lock` owns `count`, the only mutable field: after `init` it is reached only through
+// `withLock`.
 @usableFromInline
 final class FailureObserver: @unchecked Sendable {
 

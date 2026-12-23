@@ -1,5 +1,7 @@
 import Foundation
 
+// SAFETY: `lock` owns `_value`, the only mutable field: after `init` it is reached only through
+// `withLock`.
 @usableFromInline
 final class LockIsolated<Value>: @unchecked Sendable {
     private var _value: Value
