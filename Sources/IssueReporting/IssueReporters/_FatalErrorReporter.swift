@@ -18,6 +18,10 @@ extension _FatalErrorReporter {
         if message.isEmpty {
             message = "Issue reported"
         }
-        Swift.fatalError(message, file: filePath, line: line)
+        trap(message, file: filePath, line: line)
     }
+}
+
+private func trap(_ message: String, file: StaticString, line: UInt) -> Never {
+    Swift.fatalError(message, file: file, line: line)
 }

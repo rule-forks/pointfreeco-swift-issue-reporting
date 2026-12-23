@@ -108,7 +108,7 @@ func _XCTExpectFailure<R>(
                 result = Result { try failingBlock() }
             }
         } catch {
-            fatalError("XCTExpectFailure does not throw here")
+            expectFailureThrew()
         }
         guard let result else { return try failingBlock() }
         return try result._rethrowGet()
@@ -136,3 +136,10 @@ func _XCTExpectFailure<R>(
         @TaskLocal public static var isInFailingBlock = false
     }
 #endif
+
+private func expectFailureThrew(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("XCTExpectFailure does not throw here", file: file, line: line)
+}
