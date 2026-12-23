@@ -1,4 +1,3 @@
-import Foundation
 internal import Synchronization
 
 #if canImport(Darwin) || os(Linux) || os(Android)
