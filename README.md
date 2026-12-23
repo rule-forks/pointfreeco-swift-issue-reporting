@@ -26,13 +26,19 @@ Code that is written against Point-Free's library builds against this one when i
 .product(name: "IssueReporting", package: "pointfreeco-swift-issue-reporting")
 ```
 
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
+
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
+
 SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/pointfreeco/swift-issue-reporting`, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
 
 ```sh
 swift package config set-mirror --original https://github.com/pointfreeco/swift-issue-reporting --mirror https://github.com/rule-forks/pointfreeco-swift-issue-reporting
 ```
 
-A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.2 proved these lines on 14 December 2026: with the mirror it builds, and without it SwiftPM refuses two packages with the same modules.
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 proved the dependency, product and mirror lines on 23 December 2026: with the mirror it builds, and without it SwiftPM refuses two packages with the same modules.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
