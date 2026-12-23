@@ -140,7 +140,9 @@ public func _withKnownIssue(
             line: line,
             column: column
         )
-        try? await body()
+        do {
+            try await body()
+        } catch {}
 
     @unknown default: break
     }
