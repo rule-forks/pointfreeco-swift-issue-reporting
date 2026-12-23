@@ -221,7 +221,9 @@ func _withKnownIssue(
                 To fix this, add "IssueReportingTestSupport" as a dependency to your test target.
                 """
             )
-            try? body()
+            do {
+                try body()
+            } catch {}
         #endif
         return
     }
@@ -293,7 +295,9 @@ func _withKnownIssue(
                     To fix this, add "IssueReportingTestSupport" as a dependency to your test target.
                     """
                 )
-                try? await body()
+                do {
+                    try await body()
+                } catch {}
             #endif
             return
         }
@@ -755,10 +759,12 @@ func function(for symbol: String) -> Any? {
 @usableFromInline
 func unsafeBitCast<F>(symbol: String, in library: String, to function: F.Type) -> F? {
     #if canImport(Darwin) || os(Linux) || os(Android)
-        guard let pointer = try? unsafe Loader.Symbol.lookup(name: symbol, in: .default) else {
+        do {
+            let pointer = try unsafe Loader.Symbol.lookup(name: symbol, in: .default)
+            return unsafe unsafeBitCast(pointer, to: F.self)
+        } catch {
             return nil
         }
-        return unsafe unsafeBitCast(pointer, to: F.self)
     #elseif os(Windows)
         guard
             let handle = LoadLibraryA("\(library).dll"),
