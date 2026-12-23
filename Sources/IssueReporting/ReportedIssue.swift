@@ -1,3 +1,5 @@
+public import Synchronization
+
 @_transparent
 public func expectReportsIssue(
     _ message: @autoclosure () -> String? = nil,
@@ -91,7 +93,8 @@ public struct ReportedIssue: Sendable {
 }
 
 @usableFromInline final class ExpectationIssueReporter: IssueReporter {
-    @usableFromInline let issues = LockIsolated<[ReportedIssue]>([])
+    // SAFETY: a reporter is called synchronously from any thread the body under test starts, so no actor can hold the issues.
+    @usableFromInline let issues = Mutex<[ReportedIssue]>([])
     @usableFromInline init() {}
 }
 

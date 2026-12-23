@@ -1,4 +1,5 @@
 import Foundation
+internal import Synchronization
 
 #if canImport(Darwin) || os(Linux) || os(Android)
     internal import enum Kernel_Loader.Loader
@@ -620,10 +621,11 @@ func _currentTest() -> _Test? {
         }
         var _kind: _Kind
 
+        // SAFETY: a process-wide cache read and written from any test's thread; the lock owns it, so nothing reaches it unlocked.
         static let _fullyQualifiedNameComponentsCache:
-            LockIsolated<
+            Mutex<
                 [ObjectIdentifier: [String]]
-            > = LockIsolated([:])
+            > = Mutex([:])
         var fullyQualifiedNameComponents: [String] {
             switch _kind {
             case .type(let type):
@@ -651,7 +653,8 @@ func _currentTest() -> _Test? {
     }
 #endif
 
-private let functionCache = LockIsolated<[String: UncheckedSendable<Any>]>([:])
+// SAFETY: a process-wide cache of resolved symbols, filled from synchronous code on any thread, so no actor can hold it.
+private let functionCache = Mutex<[String: UncheckedSendable<Any>]>([:])
 
 @usableFromInline
 func function(for symbol: String) -> Any? {
