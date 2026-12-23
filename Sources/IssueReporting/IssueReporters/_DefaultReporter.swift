@@ -3,6 +3,15 @@
     public import os
 #endif
 
+#if canImport(os)
+    // SAFETY: the pointer is the address of a loaded image; it is never written through.
+    @usableFromInline
+    @safe
+    struct ImageAddress: @unchecked Sendable {
+        @usableFromInline let pointer: UnsafeRawPointer
+    }
+#endif
+
 extension IssueReporter where Self == _DefaultReporter {
     #if canImport(Darwin)
         @_transparent
@@ -14,14 +23,14 @@ extension IssueReporter where Self == _DefaultReporter {
 @safe
 public struct _DefaultReporter: IssueReporter {
     #if canImport(os)
-        @usableFromInline let _dso: UncheckedSendable<UnsafeRawPointer>
+        @usableFromInline let _dso: ImageAddress
 
         @usableFromInline var dso: UnsafeRawPointer {
-            unsafe _dso.wrappedValue
+            unsafe _dso.pointer
         }
 
         init(dso: UnsafeRawPointer) {
-            unsafe self._dso = UncheckedSendable(wrappedValue: dso)
+            unsafe self._dso = ImageAddress(pointer: dso)
         }
 
         @usableFromInline

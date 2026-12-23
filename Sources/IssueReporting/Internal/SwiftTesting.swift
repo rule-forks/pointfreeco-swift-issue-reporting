@@ -661,12 +661,17 @@ func _currentTest() -> _Test? {
 #endif
 
 // SAFETY: a process-wide cache of resolved symbols, filled from synchronous code on any thread, so no actor can hold it.
-private let functionCache = Mutex<[String: UncheckedSendable<Any>]>([:])
+private let functionCache = Mutex<[String: LoadedValue]>([:])
+
+// SAFETY: `value` is what a function of the test support library returned; it is written once and only read.
+private struct LoadedValue: @unchecked Sendable {
+    let value: Any
+}
 
 @usableFromInline
 func function(for symbol: String) -> Any? {
     if let cached = functionCache.withLock({ $0[symbol] }) {
-        return cached.wrappedValue
+        return cached.value
     }
     guard
         let function = unsafeBitCast(
@@ -675,9 +680,9 @@ func function(for symbol: String) -> Any? {
             to: (@convention(thin) () -> Any).self
         )
     else { return nil }
-    let value = UncheckedSendable(wrappedValue: function())
+    let value = LoadedValue(value: function())
     functionCache.withLock { $0[symbol] = value }
-    return value.wrappedValue
+    return value.value
 }
 
 @usableFromInline
