@@ -137,7 +137,8 @@ func _XCTExpectFailure<R>(
     }
 #endif
 
-private func expectFailureThrew(
+@usableFromInline
+func expectFailureThrew(
     file: StaticString = #file,
     line: UInt = #line
 ) -> Never {
