@@ -7,7 +7,7 @@ protocol _ErrorMechanism {
 extension _ErrorMechanism {
     func _rethrowError() rethrows -> Never {
         _ = try _rethrowGet()
-        fatalError()
+        fatalError("A rethrown error cannot succeed")
     }
     @usableFromInline
     func _rethrowGet() rethrows -> Output {
