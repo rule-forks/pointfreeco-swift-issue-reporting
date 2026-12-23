@@ -108,7 +108,7 @@ func _XCTExpectFailure<R>(
                 result = Result { try failingBlock() }
             }
         } catch {
-            fatalError()
+            fatalError("XCTExpectFailure does not throw here")
         }
         guard let result else { return try failingBlock() }
         return try result._rethrowGet()

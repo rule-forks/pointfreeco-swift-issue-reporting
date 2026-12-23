@@ -1,4 +1,3 @@
-import Foundation
 internal import Synchronization
 
 #if canImport(Darwin) || os(Linux) || os(Android)
@@ -237,6 +236,8 @@ func _withKnownIssue(
         isIntermittent: Bool,
         isolation: isolated (any Actor)?,
         fileID: String,
+        // swift-linter:disable:next raw concept
+        // REASON: `#filePath`'s text, passed to a symbol found at run time and cast to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
@@ -305,6 +306,8 @@ func _withKnownIssue(
         _ message: String?,
         isIntermittent: Bool,
         fileID: String,
+        // swift-linter:disable:next raw concept
+        // REASON: `#filePath`'s text, passed to a symbol found at run time and cast to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
@@ -493,6 +496,8 @@ func _currentTest() -> _Test? {
 
     private struct SourceLocation: Hashable, Sendable {
         var fileID: String
+        // swift-linter:disable:next raw concept
+        // REASON: Mirrors the stored layout of Swift Testing's `SourceLocation`, which holds a `String`.
         var _filePath: String
         var line: Int
         var column: Int
@@ -600,11 +605,12 @@ func _currentTest() -> _Test? {
             }
             init(_ fullyQualifiedNameComponents: some Swift.Collection<String>) {
                 moduleName = fullyQualifiedNameComponents.first ?? ""
-                if fullyQualifiedNameComponents.count > 0 {
-                    nameComponents = Array(fullyQualifiedNameComponents.dropFirst())
-                } else {
-                    nameComponents = []
-                }
+                nameComponents =
+                    if fullyQualifiedNameComponents.count > 0 {
+                        Array(fullyQualifiedNameComponents.dropFirst())
+                    } else {
+                        []
+                    }
             }
             init(typeInfo: TypeInfo) {
                 self.init(typeInfo.fullyQualifiedNameComponents)
@@ -654,12 +660,17 @@ func _currentTest() -> _Test? {
 #endif
 
 // SAFETY: a process-wide cache of resolved symbols, filled from synchronous code on any thread, so no actor can hold it.
-private let functionCache = Mutex<[String: UncheckedSendable<Any>]>([:])
+private let functionCache = Mutex<[String: LoadedValue]>([:])
+
+// SAFETY: `value` is what a function of the test support library returned; it is written once and only read.
+private struct LoadedValue: @unchecked Sendable {
+    let value: Any
+}
 
 @usableFromInline
 func function(for symbol: String) -> Any? {
     if let cached = functionCache.withLock({ $0[symbol] }) {
-        return cached.wrappedValue
+        return cached.value
     }
     guard
         let function = unsafeBitCast(
@@ -668,9 +679,9 @@ func function(for symbol: String) -> Any? {
             to: (@convention(thin) () -> Any).self
         )
     else { return nil }
-    let value = UncheckedSendable(wrappedValue: function())
+    let value = LoadedValue(value: function())
     functionCache.withLock { $0[symbol] = value }
-    return value.wrappedValue
+    return value.value
 }
 
 @usableFromInline
