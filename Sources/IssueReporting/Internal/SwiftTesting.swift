@@ -237,6 +237,8 @@ func _withKnownIssue(
         isIntermittent: Bool,
         isolation: isolated (any Actor)?,
         fileID: String,
+        // swift-linter:disable:next raw concept
+        // REASON: `#filePath`'s text, passed to a symbol found at run time and cast to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
@@ -305,6 +307,8 @@ func _withKnownIssue(
         _ message: String?,
         isIntermittent: Bool,
         fileID: String,
+        // swift-linter:disable:next raw concept
+        // REASON: `#filePath`'s text, passed to a symbol found at run time and cast to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
@@ -493,6 +497,8 @@ func _currentTest() -> _Test? {
 
     private struct SourceLocation: Hashable, Sendable {
         var fileID: String
+        // swift-linter:disable:next raw concept
+        // REASON: Mirrors the stored layout of Swift Testing's `SourceLocation`, which holds a `String`.
         var _filePath: String
         var line: Int
         var column: Int
@@ -502,7 +508,7 @@ func _currentTest() -> _Test? {
         }
     }
 
-    struct Test: @unchecked Sendable {
+    struct Test: Sendable {
         static var current: Self? {
             guard
                 let current = unsafeBitCast(
@@ -515,7 +521,7 @@ func _currentTest() -> _Test? {
         }
 
         struct Case {}
-        fileprivate enum TestCasesState: @unchecked Sendable {
+        fileprivate enum TestCasesState: Sendable {
             #if compiler(>=6.3)
                 case unevaluated(
                     _ function: @Sendable () async throws -> any Swift.Sequence<Test.Case> & Sendable
@@ -550,7 +556,7 @@ func _currentTest() -> _Test? {
                 var parameters: [Parameter]?
                 var isSynthesized: Bool
             }
-            private final class Allocated: @unchecked Sendable {
+            private final class Allocated: Sendable {
                 let value: _Properties
                 init(_ value: _Properties) { self.value = value }
             }
@@ -600,11 +606,12 @@ func _currentTest() -> _Test? {
             }
             init(_ fullyQualifiedNameComponents: some Swift.Collection<String>) {
                 moduleName = fullyQualifiedNameComponents.first ?? ""
-                if fullyQualifiedNameComponents.count > 0 {
-                    nameComponents = Array(fullyQualifiedNameComponents.dropFirst())
-                } else {
-                    nameComponents = []
-                }
+                nameComponents =
+                    if fullyQualifiedNameComponents.count > 0 {
+                        Array(fullyQualifiedNameComponents.dropFirst())
+                    } else {
+                        []
+                    }
             }
             init(typeInfo: TypeInfo) {
                 self.init(typeInfo.fullyQualifiedNameComponents)
