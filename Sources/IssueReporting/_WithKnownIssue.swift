@@ -71,40 +71,27 @@ public func _withKnownIssue(
     }
 }
 
-#if compiler(>=6.0.2)
-    @_transparent
-    public func _withKnownIssue(
-        _ message: String? = nil,
-        isIntermittent: Bool = false,
-        isolation: isolated (any Actor)? = #isolation,
-        fileID: StaticString = #fileID,
-        filePath: StaticString = #filePath,
-        line: UInt = #line,
-        column: UInt = #column,
-        _ body: _AsyncThrowingBody
-    ) async {
-        guard let context = TestContext.current else {
-            guard !isTesting else { return }
-            let observer = FailureObserver()
-            await FailureObserver.$current.withValue(observer) {
-                do {
-                    try await body()
-                    if observer.withLock({ $0 == 0 }), !isIntermittent {
-                        for reporter in IssueReporters.current {
-                            reporter.reportIssue(
-                                "Known issue was not recorded\(message.map { ": \($0)" } ?? "")",
-                                fileID: IssueContext.current?.fileID ?? fileID,
-                                filePath: IssueContext.current?.filePath ?? filePath,
-                                line: IssueContext.current?.line ?? line,
-                                column: IssueContext.current?.column ?? column
-                            )
-                        }
-                    }
-                } catch {
+@_transparent
+public func _withKnownIssue(
+    _ message: String? = nil,
+    isIntermittent: Bool = false,
+    isolation: isolated (any Actor)? = #isolation,
+    fileID: StaticString = #fileID,
+    filePath: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column,
+    _ body: _AsyncThrowingBody
+) async {
+    guard let context = TestContext.current else {
+        guard !isTesting else { return }
+        let observer = FailureObserver()
+        await FailureObserver.$current.withValue(observer) {
+            do {
+                try await body()
+                if observer.withLock({ $0 == 0 }), !isIntermittent {
                     for reporter in IssueReporters.current {
-                        reporter.expectIssue(
-                            error,
-                            message,
+                        reporter.reportIssue(
+                            "Known issue was not recorded\(message.map { ": \($0)" } ?? "")",
                             fileID: IssueContext.current?.fileID ?? fileID,
                             filePath: IssueContext.current?.filePath ?? filePath,
                             line: IssueContext.current?.line ?? line,
@@ -112,111 +99,49 @@ public func _withKnownIssue(
                         )
                     }
                 }
-            }
-            return
-        }
-
-        switch context {
-        case .swiftTesting:
-            await _withKnownIssue(
-                message,
-                isIntermittent: isIntermittent,
-                isolation: isolation,
-                fileID: fileID.description,
-                filePath: filePath.description,
-                line: Int(line),
-                column: Int(column),
-                body
-            )
-
-        case .xcTest:
-            reportIssue(
-                """
-                Asynchronously expecting failures is unavailable in XCTest.
-
-                Omit this test from your XCTest suite, or consider using Swift Testing, instead.
-                """,
-                fileID: fileID,
-                filePath: filePath,
-                line: line,
-                column: column
-            )
-            try? await body()
-
-        @unknown default: break
-        }
-    }
-#else
-    @_transparent
-    public func _withKnownIssue(
-        _ message: String? = nil,
-        isIntermittent: Bool = false,
-        fileID: StaticString = #fileID,
-        filePath: StaticString = #filePath,
-        line: UInt = #line,
-        column: UInt = #column,
-        _ body: _AsyncThrowingBody
-    ) async {
-        guard let context = TestContext.current else {
-            guard !isTesting else { return }
-            let observer = FailureObserver()
-            await FailureObserver.$current.withValue(observer) {
-                do {
-                    try await body()
-                    if observer.withLock({ $0 == 0 }), !isIntermittent {
-                        for reporter in IssueReporters.current {
-                            reporter.reportIssue(
-                                "Known issue was not recorded\(message.map { ": \($0)" } ?? "")",
-                                fileID: IssueContext.current?.fileID ?? fileID,
-                                filePath: IssueContext.current?.filePath ?? filePath,
-                                line: IssueContext.current?.line ?? line,
-                                column: IssueContext.current?.column ?? column
-                            )
-                        }
-                    }
-                } catch {
-                    for reporter in IssueReporters.current {
-                        reporter.expectIssue(
-                            error,
-                            message,
-                            fileID: IssueContext.current?.fileID ?? fileID,
-                            filePath: IssueContext.current?.filePath ?? filePath,
-                            line: IssueContext.current?.line ?? line,
-                            column: IssueContext.current?.column ?? column
-                        )
-                    }
+            } catch {
+                for reporter in IssueReporters.current {
+                    reporter.expectIssue(
+                        error,
+                        message,
+                        fileID: IssueContext.current?.fileID ?? fileID,
+                        filePath: IssueContext.current?.filePath ?? filePath,
+                        line: IssueContext.current?.line ?? line,
+                        column: IssueContext.current?.column ?? column
+                    )
                 }
             }
-            return
         }
-
-        switch context {
-        case .swiftTesting:
-            await _withKnownIssue(
-                message,
-                isIntermittent: isIntermittent,
-                fileID: fileID.description,
-                filePath: filePath.description,
-                line: Int(line),
-                column: Int(column),
-                body
-            )
-
-        case .xcTest:
-            reportIssue(
-                """
-                Asynchronously expecting failures is unavailable in XCTest.
-
-                Omit this test from your XCTest suite, or consider using Swift Testing, instead.
-                """,
-                fileID: fileID,
-                filePath: filePath,
-                line: line,
-                column: column
-            )
-            try? await body()
-
-        @unknown default: break
-        }
+        return
     }
-#endif
+
+    switch context {
+    case .swiftTesting:
+        await _withKnownIssue(
+            message,
+            isIntermittent: isIntermittent,
+            isolation: isolation,
+            fileID: fileID.description,
+            filePath: filePath.description,
+            line: Int(line),
+            column: Int(column),
+            body
+        )
+
+    case .xcTest:
+        reportIssue(
+            """
+            Asynchronously expecting failures is unavailable in XCTest.
+
+            Omit this test from your XCTest suite, or consider using Swift Testing, instead.
+            """,
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+        )
+        try? await body()
+
+    @unknown default: break
+    }
+}

@@ -1,3 +1,5 @@
+internal import Synchronization
+
 public protocol IssueReporter: Sendable {
     func reportIssue(
         _ message: @autoclosure () -> String?,
@@ -114,21 +116,30 @@ public func withIssueReporters<R>(
     _ reporters: [any IssueReporter],
     operation: () throws -> R
 ) rethrows -> R {
-    try IssueReporters.$_current.withValue(LockIsolated(reporters), operation: operation)
+    try IssueReporters.$_current.withValue(IssueReporters.Current(reporters), operation: operation)
 }
 
 public func withIssueReporters<R>(
     _ reporters: [any IssueReporter],
     operation: () async throws -> R
 ) async rethrows -> R {
-    try await IssueReporters.$_current.withValue(LockIsolated(reporters), operation: operation)
+    try await IssueReporters.$_current.withValue(IssueReporters.Current(reporters), operation: operation)
 }
 
 extension IssueReporters {
     public static var current: [any IssueReporter] {
-        get { _current.withLock { $0 } }
-        set { _current.withLock { $0 = newValue } }
+        get { _current.reporters.withLock { $0 } }
+        set { _current.reporters.withLock { $0 = newValue } }
     }
 
-    @TaskLocal fileprivate static var _current = LockIsolated<[any IssueReporter]>([.default])
+    @TaskLocal fileprivate static var _current = Current([.default])
+
+    fileprivate final class Current: Sendable {
+        // SAFETY: the reporters are set and read from synchronous code on any thread that shares the task-local box.
+        fileprivate let reporters: Mutex<[any IssueReporter]>
+
+        fileprivate init(_ reporters: [any IssueReporter]) {
+            self.reporters = Mutex(reporters)
+        }
+    }
 }

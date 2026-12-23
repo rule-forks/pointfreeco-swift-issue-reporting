@@ -1,16 +1,15 @@
 import Foundation
+import Synchronization
 
-// SAFETY: `lock` owns `count`, the only mutable field: after `init` it is reached only through
-// `withLock`.
 @usableFromInline
-final class FailureObserver: @unchecked Sendable {
+final class FailureObserver: Sendable {
 
-    private let lock = NSRecursiveLock()
-    private var count = 0
+    // SAFETY: a failure is counted synchronously from any thread that shares the task-local observer.
+    private let count: Mutex<Int>
 
     @usableFromInline
     init(count: Int = 0) {
-        self.count = count
+        self.count = Mutex(count)
     }
 }
 
@@ -18,9 +17,7 @@ extension FailureObserver {
     @TaskLocal public static var current: FailureObserver?
 
     @usableFromInline
-    func withLock<R>(_ body: (inout Int) -> R) -> R {
-        lock.lock()
-        defer { lock.unlock() }
-        return body(&count)
+    func withLock<R: Sendable>(_ body: (inout Int) -> R) -> R {
+        count.withLock { body(&$0) }
     }
 }
