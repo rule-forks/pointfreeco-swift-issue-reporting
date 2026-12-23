@@ -600,11 +600,12 @@ func _currentTest() -> _Test? {
             }
             init(_ fullyQualifiedNameComponents: some Swift.Collection<String>) {
                 moduleName = fullyQualifiedNameComponents.first ?? ""
-                if fullyQualifiedNameComponents.count > 0 {
-                    nameComponents = Array(fullyQualifiedNameComponents.dropFirst())
-                } else {
-                    nameComponents = []
-                }
+                nameComponents =
+                    if fullyQualifiedNameComponents.count > 0 {
+                        Array(fullyQualifiedNameComponents.dropFirst())
+                    } else {
+                        []
+                    }
             }
             init(typeInfo: TypeInfo) {
                 self.init(typeInfo.fullyQualifiedNameComponents)
