@@ -502,7 +502,7 @@ func _currentTest() -> _Test? {
         }
     }
 
-    struct Test: @unchecked Sendable {
+    struct Test: Sendable {
         static var current: Self? {
             guard
                 let current = unsafeBitCast(
@@ -515,7 +515,7 @@ func _currentTest() -> _Test? {
         }
 
         struct Case {}
-        fileprivate enum TestCasesState: @unchecked Sendable {
+        fileprivate enum TestCasesState: Sendable {
             #if compiler(>=6.3)
                 case unevaluated(
                     _ function: @Sendable () async throws -> any Swift.Sequence<Test.Case> & Sendable
@@ -550,7 +550,7 @@ func _currentTest() -> _Test? {
                 var parameters: [Parameter]?
                 var isSynthesized: Bool
             }
-            private final class Allocated: @unchecked Sendable {
+            private final class Allocated: Sendable {
                 let value: _Properties
                 init(_ value: _Properties) { self.value = value }
             }
