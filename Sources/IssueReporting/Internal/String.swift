@@ -46,12 +46,16 @@ extension String {
             guard let xcTestCase = NSClassFromString("XCTestCase")
             else { return false }
 
+            func isSubclass<Base: AnyObject>(_ type: AnyClass, of _: Base.Type) -> Bool {
+                type is Base.Type
+            }
+
             return range(
                 of: #"(?<=\$s)\d{1,3}.*C(?=\d{1,3}test.*yy(Ya)?K?F)"#,
                 options: .regularExpression
             )
             .map {
-                (_typeByName(String(self[$0])) as? NSObject.Type)?.isSubclass(of: xcTestCase) ?? false
+                (_typeByName(String(self[$0])) as? AnyClass).map { isSubclass($0, of: xcTestCase) } ?? false
             }
                 ?? false
         }

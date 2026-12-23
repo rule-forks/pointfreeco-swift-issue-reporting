@@ -72,7 +72,7 @@ func _XCTExpectFailure<R>(
                     to: UnsafeRawPointer.self
                 ),
                     let XCTExpectedFailureOptions = NSClassFromString("XCTExpectedFailureOptions")
-                        as Any as? any NSObjectProtocol,
+                        as AnyObject?,
                     let options = unsafe strict ?? true
                         ? XCTExpectedFailureOptions
                             .perform(NSSelectorFromString("alloc"))?.takeUnretainedValue()
