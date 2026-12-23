@@ -12,7 +12,7 @@ public func _withKnownIssue(
         guard !isTesting else { return }
         let observer = FailureObserver()
         FailureObserver.$current.withValue(observer) {
-            do {
+            do throws(any Swift.Error) {
                 try body()
                 if observer.withLock({ $0 == 0 }), !isIntermittent {
                     for reporter in IssueReporters.current {
@@ -60,7 +60,7 @@ public func _withKnownIssue(
             file: filePath,
             line: line
         ) {
-            do {
+            do throws(any Swift.Error) {
                 try body()
             } catch {
                 reportIssue(error, fileID: fileID, filePath: filePath, line: line, column: column)
@@ -86,7 +86,7 @@ public func _withKnownIssue(
         guard !isTesting else { return }
         let observer = FailureObserver()
         await FailureObserver.$current.withValue(observer) {
-            do {
+            do throws(any Swift.Error) {
                 try await body()
                 if observer.withLock({ $0 == 0 }), !isIntermittent {
                     for reporter in IssueReporters.current {
