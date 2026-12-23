@@ -237,6 +237,8 @@ func _withKnownIssue(
         isIntermittent: Bool,
         isolation: isolated (any Actor)?,
         fileID: String,
+        // swift-linter:disable:next raw concept
+        // REASON: `#filePath`'s text, passed to a symbol found at run time and cast to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
@@ -305,6 +307,8 @@ func _withKnownIssue(
         _ message: String?,
         isIntermittent: Bool,
         fileID: String,
+        // swift-linter:disable:next raw concept
+        // REASON: `#filePath`'s text, passed to a symbol found at run time and cast to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
@@ -493,6 +497,8 @@ func _currentTest() -> _Test? {
 
     private struct SourceLocation: Hashable, Sendable {
         var fileID: String
+        // swift-linter:disable:next raw concept
+        // REASON: Mirrors the stored layout of Swift Testing's `SourceLocation`, which holds a `String`.
         var _filePath: String
         var line: Int
         var column: Int
