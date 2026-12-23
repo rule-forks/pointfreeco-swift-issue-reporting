@@ -391,14 +391,15 @@ func _currentTest() -> _Test? {
     #endif
 
     private struct __Expression: Sendable {
-        enum Kind: Sendable {
+        var kind: Kind
+        var runtimeValue: Value?
+    }
+
+    extension __Expression {
+        fileprivate enum Kind: Sendable {
             case generic(_ sourceCode: String)
             case stringLiteral(sourceCode: String, stringValue: String)
             indirect case binaryOperation(lhs: __Expression, `operator`: String, rhs: __Expression)
-            struct FunctionCallArgument: Sendable {
-                var label: String?
-                var value: __Expression
-            }
             indirect case functionCall(
                 value: __Expression?,
                 functionName: String,
@@ -407,8 +408,17 @@ func _currentTest() -> _Test? {
             indirect case propertyAccess(value: __Expression, keyPath: __Expression)
             indirect case negation(_ expression: __Expression, isParenthetical: Bool)
         }
-        var kind: Kind
-        struct Value: Sendable {
+    }
+
+    extension __Expression.Kind {
+        fileprivate struct FunctionCallArgument: Sendable {
+            var label: String?
+            var value: __Expression
+        }
+    }
+
+    extension __Expression {
+        fileprivate struct Value: Sendable {
             var description: String
             var debugDescription: String
             var typeInfo: TypeInfo
@@ -416,12 +426,14 @@ func _currentTest() -> _Test? {
             var isCollection: Bool
             var children: [Self]?
         }
-        var runtimeValue: Value?
     }
 
     private struct Backtrace: Sendable {
-        typealias Address = UInt64
         var addresses: [Address]
+    }
+
+    extension Backtrace {
+        typealias Address = UInt64
     }
 
     private struct Comment: RawRepresentable, Sendable {
@@ -430,7 +442,11 @@ func _currentTest() -> _Test? {
             self.rawValue = rawValue
             self.kind = nil
         }
-        enum Kind: Sendable {
+        var kind: Kind?
+    }
+
+    extension Comment {
+        fileprivate enum Kind: Sendable {
             case line
             case block
             case documentationLine
@@ -438,7 +454,6 @@ func _currentTest() -> _Test? {
             case trait
             case stringLiteral
         }
-        var kind: Kind?
     }
 
     private struct Confirmation: Sendable {
@@ -456,7 +471,21 @@ func _currentTest() -> _Test? {
     }
 
     private struct Issue: Sendable {
-        enum Kind: Sendable {
+        var kind: Kind
+        #if compiler(>=6.2)
+
+            var severity: Severity
+        #endif
+        var comments: [Comment]
+        var sourceContext: SourceContext
+        #if compiler(>=6.2)
+
+            var knownIssueContext: KnownIssueContext? = nil
+        #endif
+    }
+
+    extension Issue {
+        fileprivate enum Kind: Sendable {
             case unconditional
             indirect case expectationFailed(_ expectation: Expectation)
             #if compiler(>=6.2)
@@ -471,22 +500,19 @@ func _currentTest() -> _Test? {
             case apiMisused
             case system
         }
-        var kind: Kind
-        #if compiler(>=6.2)
-            enum Severity: Sendable {
-                case warning
-                case error
-            }
-            var severity: Severity
-        #endif
-        var comments: [Comment]
-        var sourceContext: SourceContext
-        #if compiler(>=6.2)
-            struct KnownIssueContext: Sendable {
-                public var comment: Comment?
-            }
-            var knownIssueContext: KnownIssueContext? = nil
-        #endif
+    }
+
+    extension Issue {
+        fileprivate enum Severity: Sendable {
+            case warning
+            case error
+        }
+    }
+
+    extension Issue {
+        fileprivate struct KnownIssueContext: Sendable {
+            public var comment: Comment?
+        }
     }
 
     private struct SourceContext: Sendable {
@@ -501,6 +527,9 @@ func _currentTest() -> _Test? {
         var _filePath: String
         var line: Int
         var column: Int
+    }
+
+    extension SourceLocation {
         var moduleName: String {
             guard let firstSlash = fileID.firstIndex(of: "/") else { return fileID }
             return String(fileID[..<firstSlash])
@@ -508,6 +537,34 @@ func _currentTest() -> _Test? {
     }
 
     struct Test: Sendable {
+        #if compiler(>=6.4)
+
+            private var _properties: Allocated
+
+            private var _padding: (UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt)
+        #else
+
+            private var name: String
+
+            private var displayName: String?
+
+            fileprivate var traits: [any Trait]
+
+            private var sourceLocation: SourceLocation
+
+            private var containingTypeInfo: TypeInfo?
+
+            private var xcTestCompatibleSelector: __XCTestCompatibleSelector?
+
+            fileprivate var testCasesState: TestCasesState?
+
+            private var parameters: [Parameter]?
+
+            private var isSynthesized = false
+        #endif
+    }
+
+    extension Test {
         static var current: Self? {
             guard
                 let current = unsafeBitCast(
@@ -519,69 +576,19 @@ func _currentTest() -> _Test? {
             return current()
         }
 
-        struct Case {}
-        fileprivate enum TestCasesState: Sendable {
-            #if compiler(>=6.3)
-                case unevaluated(
-                    _ function: @Sendable () async throws -> any Swift.Sequence<Test.Case> & Sendable
-                )
-                case evaluated(_ testCases: any Swift.Sequence<Test.Case> & Sendable)
-            #else
-                case unevaluated(_ function: @Sendable () async throws -> AnySequence<Test.Case>)
-                case evaluated(_ testCases: AnySequence<Test.Case>)
-            #endif
-            case failed(_ error: any Swift.Error)
-        }
-        private struct Parameter: Sendable {
-            var index: Int
-            var firstName: String
-            var secondName: String?
-            var typeInfo: TypeInfo
-        }
-
         #if compiler(>=6.4)
-            private struct SourceBounds: Sendable {
-                var lowerBound: SourceLocation
-                var _upperBound: (line: Int, column: Int)
-            }
-            private struct _Properties {
-                var name: String
-                var displayName: String?
-                var traits: [any Trait]
-                var sourceBounds: SourceBounds
-                var containingTypeInfo: TypeInfo?
-                var xcTestCompatibleSelector: __XCTestCompatibleSelector?
-                var testCasesState: TestCasesState?
-                var parameters: [Parameter]?
-                var isSynthesized: Bool
-            }
-            private final class Allocated: Sendable {
-                let value: _Properties
-                init(_ value: _Properties) { self.value = value }
-            }
-            private var _properties: Allocated
-            private var _padding: (UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt)
-
             private var name: String { _properties.value.name }
             fileprivate var traits: [any Trait] { _properties.value.traits }
             private var sourceLocation: SourceLocation { _properties.value.sourceBounds.lowerBound }
             private var containingTypeInfo: TypeInfo? { _properties.value.containingTypeInfo }
             fileprivate var testCasesState: TestCasesState? { _properties.value.testCasesState }
         #else
-            private var name: String
-            private var displayName: String?
-            fileprivate var traits: [any Trait]
-            private var sourceLocation: SourceLocation
-            private var containingTypeInfo: TypeInfo?
-            private var xcTestCompatibleSelector: __XCTestCompatibleSelector?
-            fileprivate var testCasesState: TestCasesState?
-            private var parameters: [Parameter]?
-            private var isSynthesized = false
         #endif
 
         private var isSuite: Bool {
             containingTypeInfo != nil && testCasesState == nil
         }
+
         fileprivate var id: ID {
             var result =
                 containingTypeInfo.map(ID.init)
@@ -594,6 +601,61 @@ func _currentTest() -> _Test? {
 
             return result
         }
+    }
+
+    extension Test {
+        fileprivate enum TestCasesState: Sendable {
+            #if compiler(>=6.3)
+                case unevaluated(
+                    _ function: @Sendable () async throws -> any Swift.Sequence<Test.Case> & Sendable
+                )
+                case evaluated(_ testCases: any Swift.Sequence<Test.Case> & Sendable)
+            #else
+                case unevaluated(_ function: @Sendable () async throws -> AnySequence<Test.Case>)
+                case evaluated(_ testCases: AnySequence<Test.Case>)
+            #endif
+            case failed(_ error: any Swift.Error)
+        }
+    }
+
+    extension Test {
+        private struct Parameter: Sendable {
+            var index: Int
+            var firstName: String
+            var secondName: String?
+            var typeInfo: TypeInfo
+        }
+    }
+
+    extension Test {
+        private struct SourceBounds: Sendable {
+            var lowerBound: SourceLocation
+            var _upperBound: (line: Int, column: Int)
+        }
+    }
+
+    extension Test {
+        private struct _Properties {
+            var name: String
+            var displayName: String?
+            var traits: [any Trait]
+            var sourceBounds: SourceBounds
+            var containingTypeInfo: TypeInfo?
+            var xcTestCompatibleSelector: __XCTestCompatibleSelector?
+            var testCasesState: TestCasesState?
+            var parameters: [Parameter]?
+            var isSynthesized: Bool
+        }
+    }
+
+    extension Test {
+        private final class Allocated: Sendable {
+            let value: _Properties
+            init(_ value: _Properties) { self.value = value }
+        }
+    }
+
+    extension Test {
         fileprivate struct ID: Hashable {
             var moduleName: String
             var nameComponents: [String]
@@ -621,17 +683,16 @@ func _currentTest() -> _Test? {
     private protocol Trait: Sendable {}
 
     private struct TypeInfo: Sendable {
-        enum _Kind: Sendable {
-            case type(_ type: Any.Type)
-            case nameOnly(fullyQualifiedComponents: [String], unqualified: String, mangled: String?)
-        }
         var _kind: _Kind
+    }
 
+    extension TypeInfo {
         // SAFETY: a process-wide cache read and written from any test's thread; the lock owns it, so nothing reaches it unlocked.
         static let _fullyQualifiedNameComponentsCache:
             Mutex<
                 [ObjectIdentifier: [String]]
             > = Mutex([:])
+
         var fullyQualifiedNameComponents: [String] {
             switch _kind {
             case .type(let type):
@@ -655,6 +716,13 @@ func _currentTest() -> _Test? {
             case .nameOnly(let fullyQualifiedComponents, _, _):
                 return fullyQualifiedComponents
             }
+        }
+    }
+
+    extension TypeInfo {
+        fileprivate enum _Kind: Sendable {
+            case type(_ type: Any.Type)
+            case nameOnly(fullyQualifiedComponents: [String], unqualified: String, mangled: String?)
         }
     }
 #endif

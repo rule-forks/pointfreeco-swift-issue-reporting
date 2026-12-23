@@ -2,7 +2,9 @@ public enum TestContext: Equatable, Sendable {
     case swiftTesting(Testing?)
 
     case xcTest
+}
 
+extension TestContext {
     public static var current: Self? {
         guard isTesting else { return nil }
         guard let currentTest = _currentTest() else {
@@ -15,29 +17,6 @@ public enum TestContext: Equatable, Sendable {
         guard case .swiftTesting = self
         else { return false }
         return true
-    }
-
-    public struct Testing: Equatable, Sendable {
-        public let test: Test
-
-        public struct Test: Equatable, Hashable, Identifiable, Sendable {
-            public let id: ID
-            public let traits: [any Sendable]
-
-            // SAFETY: `rawValue` is immutable, and only this module makes an `ID`, from Swift Testing's
-            // test id, which is `Sendable`; `AnyHashable` erases that conformance.
-            public struct ID: Equatable, Hashable, @unchecked Sendable {
-                public let rawValue: AnyHashable
-            }
-
-            public static func == (lhs: Self, rhs: Self) -> Bool {
-                lhs.id == rhs.id
-            }
-
-            public func hash(into hasher: inout Hasher) {
-                hasher.combine(id)
-            }
-        }
     }
 }
 

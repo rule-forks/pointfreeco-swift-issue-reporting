@@ -14,11 +14,8 @@ extension IssueReporter where Self == _DefaultReporter {
 @safe
 public struct _DefaultReporter: IssueReporter {
     #if canImport(os)
-        @usableFromInline let _dso: ImageAddress
 
-        @usableFromInline var dso: UnsafeRawPointer {
-            unsafe _dso.pointer
-        }
+        @usableFromInline let _dso: ImageAddress
 
         init(dso: UnsafeRawPointer) {
             unsafe self._dso = ImageAddress(pointer: dso)
@@ -39,6 +36,14 @@ public struct _DefaultReporter: IssueReporter {
                 }
             }
             unsafe self.init(dso: #dsohandle)
+        }
+    #endif
+}
+
+extension _DefaultReporter {
+    #if canImport(os)
+        @usableFromInline var dso: UnsafeRawPointer {
+            unsafe _dso.pointer
         }
     #endif
 }
