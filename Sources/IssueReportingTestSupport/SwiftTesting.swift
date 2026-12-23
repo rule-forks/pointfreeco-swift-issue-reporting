@@ -1,3 +1,4 @@
+import Path
 import Test
 import Test_Apple
 
@@ -15,7 +16,7 @@ private func __recordIssue(
     line: Int,
     column: Int
 ) {
-    Test.Apple.Recorder(fileID: fileID, filePath: filePath, line: line, column: column)
+    Test.Apple.Recorder(fileID: fileID, filePath: Path(stringLiteral: filePath), line: line, column: column)
         .record(
             Test::Test.Issue(
                 kind: .unconditional(Test::Test.Text(message ?? "")),
