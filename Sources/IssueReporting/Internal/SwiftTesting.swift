@@ -767,10 +767,10 @@ func unsafeBitCast<F>(symbol: String, in library: String, to function: F.Type) -
         }
     #elseif os(Windows)
         guard
-            let handle = LoadLibraryA("\(library).dll"),
-            let pointer = GetProcAddress(handle, symbol)
+            let handle = unsafe LoadLibraryA("\(library).dll"),
+            let pointer = unsafe GetProcAddress(handle, symbol)
         else { return nil }
-        return unsafeBitCast(pointer, to: F.self)
+        return unsafe unsafeBitCast(pointer, to: F.self)
     #else
         return nil
     #endif
