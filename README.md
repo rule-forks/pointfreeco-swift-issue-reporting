@@ -49,7 +49,7 @@ No rule.codes package depends on this one.
 
 ## What differs from Point-Free's package
 
-- `IssueReportingTestSupport` is a static library here; Point-Free's is a dynamic one. With a dynamic one, SwiftPM's default build system builds the rule.codes packages beneath it as dynamic libraries too, and those do not link ([rule-codes/toolchain-issues#98](https://github.com/rule-codes/toolchain-issues/issues/98)). It becomes dynamic again when that is fixed.
+- `IssueReportingTestSupport` is a static library here except on Windows, where only a dynamic one can be looked up at run time; Point-Free's is a dynamic one everywhere. With a dynamic one, SwiftPM's default build system builds the rule.codes packages beneath it as dynamic libraries too, and those do not link ([rule-codes/toolchain-issues#98](https://github.com/rule-codes/toolchain-issues/issues/98)). It becomes dynamic on the other platforms again when that is fixed.
 
 ## License
 

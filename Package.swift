@@ -2,6 +2,14 @@
 
 import PackageDescription
 
+// The support library is linked statically, except on Windows: there only a DLL exports the symbols
+// IssueReporting looks up at run time (the upstream's shape). rule-codes/toolchain-issues#98 keeps it static elsewhere.
+#if os(Windows)
+    let testSupportType: Product.Library.LibraryType? = .dynamic
+#else
+    let testSupportType: Product.Library.LibraryType? = nil
+#endif
+
 let package = Package(
     name: "pointfreeco-swift-issue-reporting",
     platforms: [
@@ -13,7 +21,7 @@ let package = Package(
     ],
     products: [
         .library(name: "IssueReporting", targets: ["IssueReporting"]),
-        .library(name: "IssueReportingTestSupport", targets: ["IssueReportingTestSupport"]),
+        .library(name: "IssueReportingTestSupport", type: testSupportType, targets: ["IssueReportingTestSupport"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/test", branch: "main", traits: ["Text"]),
