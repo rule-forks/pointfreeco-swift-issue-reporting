@@ -767,7 +767,7 @@ func unsafeBitCast<F>(symbol: String, in library: String, to function: F.Type) -
         }
     #elseif os(Windows)
         guard
-            let handle = unsafe LoadLibraryA("\(library).dll"),
+            let handle = unsafe LoadLibraryA("\(library).dll") ?? GetModuleHandleA(nil),
             let pointer = unsafe GetProcAddress(handle, symbol)
         else { return nil }
         return unsafe unsafeBitCast(pointer, to: F.self)
