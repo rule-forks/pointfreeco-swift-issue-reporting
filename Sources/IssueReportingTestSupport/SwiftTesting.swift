@@ -12,8 +12,6 @@ private func __recordIssue(
     message: String?,
     severity: Int,
     fileID: String,
-    // swift-linter:disable:next raw concept
-    // REASON: IssueReporting finds this function at run time and casts it to a `String` signature.
     filePath: String,
     line: Int,
     column: Int
@@ -33,8 +31,6 @@ private func __recordError(
     error: any Swift.Error,
     message: String?,
     fileID: String,
-    // swift-linter:disable:next raw concept
-    // REASON: IssueReporting finds this function at run time and casts it to a `String` signature.
     filePath: String,
     line: Int,
     column: Int
@@ -59,8 +55,6 @@ private func __withKnownIssue(
     _ message: String?,
     isIntermittent: Bool,
     fileID: String,
-    // swift-linter:disable:next raw concept
-    // REASON: IssueReporting finds this function at run time and casts it to a `String` signature.
     filePath: String,
     line: Int,
     column: Int,
@@ -89,8 +83,6 @@ private func __withKnownIssueAsync(
     _ message: String?,
     isIntermittent: Bool,
     fileID: String,
-    // swift-linter:disable:next raw concept
-    // REASON: IssueReporting finds this function at run time and casts it to a `String` signature.
     filePath: String,
     line: Int,
     column: Int,
@@ -121,8 +113,6 @@ private func __withKnownIssueAsync(
         isIntermittent: Bool,
         isolation: isolated (any Actor)?,
         fileID: String,
-        // swift-linter:disable:next raw concept
-        // REASON: IssueReporting finds this function at run time and casts it to a `String` signature.
         filePath: String,
         line: Int,
         column: Int,
