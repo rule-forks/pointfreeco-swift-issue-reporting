@@ -754,7 +754,7 @@ func function(for symbol: String) -> Any? {
 func unsafeBitCast<F>(symbol: String, in library: String, to function: F.Type) -> F? {
     #if canImport(Darwin) || os(Linux) || os(Android)
         do {
-            let pointer = try unsafe Loader.Symbol.lookup(name: symbol, in: .default)
+            let pointer = try symbol.withCString { try unsafe Loader.Symbol.lookup(name: $0, in: .default) }
             return unsafe unsafeBitCast(pointer, to: F.self)
         } catch {
             return nil
