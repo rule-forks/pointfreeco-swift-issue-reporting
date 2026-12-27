@@ -1,0 +1,9 @@
+[
+  {
+    "place": "IssueReporting _FatalErrorReporter.reportIssue(_:severity:fileID:filePath:line:column:)",
+    "digest": "d5d82ab541d49f23",
+    "claim": "uncounted",
+    "reason": "The call ends the process with a fatal error, which is what the reporter is for, so no count can be read after it.",
+    "writer": 8619
+  }
+]

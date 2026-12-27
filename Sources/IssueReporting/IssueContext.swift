@@ -11,35 +11,18 @@ public func withIssueContext<R>(
     )
 }
 
-#if compiler(>=6.4)
-    public func withIssueContext<R>(
-        fileID: StaticString,
-        filePath: StaticString,
-        line: UInt,
-        column: UInt,
-        operation: () async throws -> R
-    ) async rethrows -> R {
-        try await IssueContext.$current.withValue(
-            IssueContext(fileID: fileID, filePath: filePath, line: line, column: column),
-            operation: operation
-        )
-    }
-#else
-    public func withIssueContext<R>(
-        fileID: StaticString,
-        filePath: StaticString,
-        line: UInt,
-        column: UInt,
-        isolation: isolated (any Actor)? = #isolation,
-        operation: () async throws -> R
-    ) async rethrows -> R {
-        try await IssueContext.$current.withValue(
-            IssueContext(fileID: fileID, filePath: filePath, line: line, column: column),
-            operation: operation,
-            isolation: isolation
-        )
-    }
-#endif
+public func withIssueContext<R>(
+    fileID: StaticString,
+    filePath: StaticString,
+    line: UInt,
+    column: UInt,
+    operation: () async throws -> R
+) async rethrows -> R {
+    try await IssueContext.$current.withValue(
+        IssueContext(fileID: fileID, filePath: filePath, line: line, column: column),
+        operation: operation
+    )
+}
 
 @usableFromInline
 struct IssueContext: Sendable {
