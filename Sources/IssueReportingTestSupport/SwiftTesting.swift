@@ -1,6 +1,7 @@
 import Path
 import Test
 import Test_Apple
+import Text
 
 #if canImport(Testing)
     import Testing
@@ -16,6 +17,8 @@ private func __recordIssue(
     line: Int,
     column: Int
 ) {
+    let line = Text.Line.Number(UInt(clamping: line))
+    let column = Text.Line.Column(_unchecked: Cardinal(UInt(clamping: column)))
     Test.Apple.Recorder(fileID: fileID, filePath: Path(stringLiteral: filePath), line: line, column: column)
         .record(
             Test::Test.Issue(
