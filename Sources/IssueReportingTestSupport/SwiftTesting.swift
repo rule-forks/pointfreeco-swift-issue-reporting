@@ -1,7 +1,5 @@
-import Path
 import Test
 import Test_Apple
-import Text
 
 #if canImport(Testing)
     import Testing
@@ -17,15 +15,14 @@ private func __recordIssue(
     line: Int,
     column: Int
 ) {
-    let line = Text.Line.Number(UInt(clamping: line))
-    let column = Text.Line.Column(_unchecked: Cardinal(UInt(clamping: column)))
-    Test.Apple.Recorder(fileID: fileID, filePath: Path(stringLiteral: filePath), line: line, column: column)
-        .record(
-            Test::Test.Issue(
-                kind: .unconditional(Test::Test.Text(message ?? "")),
-                severity: severity == 0 ? .warning : .error
-            )
-        )
+    Test::Test.Apple.record(
+        message,
+        severity: severity == 0 ? .warning : .error,
+        fileID: fileID,
+        filePath: filePath,
+        line: line,
+        column: column
+    )
 }
 
 public func _recordError() -> Any { __recordError }

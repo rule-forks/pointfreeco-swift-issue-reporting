@@ -10,7 +10,7 @@ Code that is written against Point-Free's library builds against this one when i
 
 | Point-Free's name | What gives it here |
 |---|---|
-| `IssueReportingTestSupport`: recording an issue in Swift Testing (what `reportIssue` does in a Swift test) | `Test.Apple.Recorder` of rule.codes' [test](https://github.com/rule-codes/test) |
+| `IssueReportingTestSupport`: recording an issue in Swift Testing (what `reportIssue` does in a Swift test) | `Test.Apple.record` of rule.codes' [test](https://github.com/rule-codes/test) |
 | Finding the test frameworks' functions at run time, on Apple platforms | `Loader.Symbol.lookup` of rule.codes' [kernel](https://github.com/rule-codes/kernel) |
 | `reportIssue`, `withErrorReporting`, `withIssueContext`, `withExpectedIssue`, `unimplemented`, `IssueReporter` and its reporters, `TestContext` | Point-Free's code: rule.codes has no runtime issue reporting outside tests |
 | Recording an error in Swift Testing, and everything in XCTest | Point-Free's code |
