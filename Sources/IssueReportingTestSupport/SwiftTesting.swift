@@ -1,5 +1,6 @@
 import Test
 import Test_Apple
+import Text
 
 #if canImport(Testing)
     import Testing
@@ -20,8 +21,8 @@ private func __recordIssue(
         severity: severity == 0 ? .warning : .error,
         fileID: fileID,
         filePath: filePath,
-        line: line,
-        column: column
+        line: Text.Line.Number(UInt(clamping: line)),
+        column: Text.Line.Column(_unchecked: Cardinal(UInt(clamping: column)))
     )
 }
 
