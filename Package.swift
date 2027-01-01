@@ -27,6 +27,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/test", branch: "main", traits: ["Text"]),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.defaults, "Loader"]),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
+        .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/source", branch: "main"),
     ],
     targets: [
         .target(
@@ -38,6 +40,8 @@ let package = Package(
         .target(
             name: "IssueReportingTestSupport",
             dependencies: [
+                .product(name: "Path", package: "path"),
+                .product(name: "Source", package: "source"),
                 .product(name: "Test", package: "test"),
                 .product(name: "Test Apple", package: "test"),
                 .product(name: "Text", package: "text"),

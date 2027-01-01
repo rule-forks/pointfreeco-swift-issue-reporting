@@ -1,3 +1,5 @@
+import Path
+import Source
 import Test
 import Test_Apple
 import Text
@@ -16,13 +18,21 @@ private func __recordIssue(
     line: Int,
     column: Int
 ) {
+    let path: Path?
+    do throws(Path.Error) {
+        path = try Path(validating: filePath)
+    } catch {
+        path = nil
+    }
     Test::Test.Apple.record(
         message,
         severity: severity == 0 ? .warning : .error,
-        fileID: fileID,
-        filePath: filePath,
-        line: Text.Line.Number(UInt(clamping: line)),
-        column: Text.Line.Column(_unchecked: Cardinal(UInt(clamping: column)))
+        source: Source.Location(
+            fileID: fileID,
+            filePath: path,
+            line: Text.Line.Number(UInt(clamping: line)),
+            column: Text.Line.Column(_unchecked: Cardinal(UInt(clamping: column)))
+        )
     )
 }
 
